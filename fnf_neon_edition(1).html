@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FNF Neon Edition</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101426;color:#fff;font-family:system-ui,Arial;text-align:center}
+header{padding:14px;background:#1a2140;font-weight:800;font-size:22px;color:#67f7ff}
+main{max-width:560px;margin:auto;padding:14px}
+#stage{position:relative;background:linear-gradient(#252c55,#101426);border:2px solid #67f7ff;border-radius:16px;padding:14px;min-height:440px;overflow:hidden}
+#status{display:flex;justify-content:space-between;font-size:14px;margin-bottom:12px}
+#lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;height:300px;position:relative}
+.lane{position:relative;background:#ffffff0b;border:1px solid #ffffff24;border-radius:9px;overflow:hidden}
+.target{position:absolute;bottom:16px;left:8%;width:84%;height:8px;background:#67f7ff;border-radius:8px;box-shadow:0 0 12px #67f7ff}
+.note{position:absolute;left:15%;width:70%;height:22px;border-radius:7px;background:#ff4fc8;box-shadow:0 0 12px #ff4fc8}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+button{border:0;border-radius:10px;padding:13px 5px;background:#303b70;color:white;font-size:18px;font-weight:800}
+button:active{background:#ff4fc8}#start{background:#00b8c8;color:#071322;margin:12px 0;width:100%}
+small{color:#c6cbe8}
+</style>
+</head>
+<body>
+<header>FNF NEON EDITION</header>
+<main>
+<div id="stage">
+<div id="status"><span>Skor: <b id="score">0</b></span><span>Combo: <b id="combo">0</b></span><span id="msg">Hazır mısın?</span></div>
+<div id="lanes">
+<div class="lane"><div class="target"></div></div><div class="lane"><div class="target"></div></div><div class="lane"><div class="target"></div></div><div class="lane"><div class="target"></div></div>
+</div>
+<div class="keys"><button data-k="0">←</button><button data-k="1">↓</button><button data-k="2">↑</button><button data-k="3">→</button></div>
+</div>
+<button id="start">OYUNU BAŞLAT</button>
+<small>Bilgisayarda ok tuşlarını, telefonda ekrandaki tuşları kullan.</small>
+</main>
+<script>
+const lanes=[...document.querySelectorAll('.lane')],scoreEl=document.querySelector('#score'),comboEl=document.querySelector('#combo'),msg=document.querySelector('#msg');
+let score=0,combo=0,running=false,spawnTimer,notes=[];
+function spawn(){if(!running)return;let k=Math.floor(Math.random()*4),n=document.createElement('div');n.className='note';n.style.top='-25px';lanes[k].append(n);notes.push({el:n,k,y:-25});}
+function tick(){if(!running)return;for(let i=notes.length-1;i>=0;i--){let n=notes[i];n.y+=4;n.el.style.top=n.y+'px';if(n.y>310){n.el.remove();notes.splice(i,1);combo=0;comboEl.textContent=combo;msg.textContent='Kaçtı!';}}requestAnimationFrame(tick)}
+function hit(k){if(!running)return;let candidates=notes.filter(n=>n.k===k&&n.y>225&&n.y<300);if(candidates.length){let n=candidates.sort((a,b)=>Math.abs(a.y-260)-Math.abs(b.y-260))[0];n.el.remove();notes.splice(notes.indexOf(n),1);score+=100;combo++;scoreEl.textContent=score;comboEl.textContent=combo;msg.textContent='Güzel!';}else{combo=0;comboEl.textContent=combo;msg.textContent='Tekrar dene';}}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>hit(+b.dataset.k));
+document.addEventListener('keydown',e=>{let m={'ArrowLeft':0,'ArrowDown':1,'ArrowUp':2,'ArrowRight':3};if(m[e.key]!==undefined){e.preventDefault();hit(m[e.key]);}});
+document.querySelector('#start').onclick=()=>{score=0;combo=0;notes.forEach(n=>n.el.remove());notes=[];scoreEl.textContent=0;comboEl.textContent=0;running=true;msg.textContent='Başladı!';clearInterval(spawnTimer);spawnTimer=setInterval(spawn,750);tick();};
+</script>
+</body></html>
